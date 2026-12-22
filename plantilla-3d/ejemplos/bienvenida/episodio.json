@@ -1,0 +1,16 @@
+{
+ "titulo": "Bienvenidos a Gol de Media Noche (prueba de plantilla)",
+ "nombre_intro": "BIENVENIDOS AL ESTADIO",
+ "sub_intro": "LUNA Y TINTO · FÚTBOL COLOMBIANO",
+ "jugador": {"camiseta": "#8B3DFF", "detalle": "#36E0FF", "medias": "#8B3DFF", "numero": "10", "piel": "#A0785A", "pelo": "#1A1410", "peinado": "corto"},
+ "lineas": [
+  {"quien": "T", "texto": "¡Bienvenidos a Gol de Media Noche!",
+   "pantalla": {"arriba": "BIENVENIDOS", "grande": "GOL DE MEDIA NOCHE", "abajo": "FÚTBOL COLOMBIANO"}, "confeti": true},
+  {"quien": "L", "texto": "Yo soy Luna... y él es Tinto, el pocillo más hincha del país.", "toma": "ancha"},
+  {"quien": "T", "texto": "¡Aquí contamos el fútbol colombiano, a medianoche!"},
+  {"quien": "L", "texto": "Resultados, tablas, fichajes y los colombianos en Europa.",
+   "pantalla": {"arriba": "CADA NOCHE", "grande": "RESULTADOS", "abajo": "TABLAS · FICHAJES · EUROPA"}},
+  {"quien": "T", "texto": "¿Y tú de qué equipo eres?", "cierre": true},
+  {"quien": "L", "texto": "Escríbelo en los comentarios. Síguenos, que esto apenas empieza."}
+ ]
+}

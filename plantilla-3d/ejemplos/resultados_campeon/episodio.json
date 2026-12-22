@@ -1,0 +1,38 @@
+{
+ "titulo": "Santa Fe campeón de la Liga BetPlay 2026-II",
+ "nombre_intro": "SANTA FE CAMPEÓN",
+ "datos": 3,
+ "jugador": {
+  "camiseta": "#C8102E",
+  "detalle": "#FFFFFF",
+  "medias": "#C8102E",
+  "numero": "11",
+  "piel": "#8A5A3C",
+  "pelo": "#141010",
+  "peinado": "corto",
+  "contextura": 1.05
+ },
+ "lineas": [
+  {"quien": "T", "texto": "¡Santa Fe es campeón! ¡La estrella número once!",
+   "pantalla": {"arriba": "LIGA BETPLAY 2026-II", "grande": "CAMPEÓN", "abajo": "SANTA FE"}, "confeti": true},
+  {"quien": "L", "texto": "Y la remontó, Tinto. En la ida perdió dos a cero en El Campín."},
+  {"quien": "L", "texto": "En Bucaramanga ganó tres a uno, con goles de Bustos, Fagúndez y Rodallega.",
+   "pantalla": {"arriba": "VUELTA · AMÉRICO MONTANINI", "grande": "3 - 1", "abajo": "GLOBAL 3 - 3"}},
+  {"quien": "L", "texto": "Y Bucaramanga jugó casi todo el partido con uno menos, por la roja a Hinestroza."},
+  {"quien": "T", "texto": "¡Y se fue a los penales!"},
+  {"quien": "L", "texto": "Santa Fe ganó cuatro a tres en los penales.",
+   "pantalla": {"arriba": "TANDA DE PENALES", "grande": "4 - 3", "abajo": "SANTA FE"}, "confeti": true},
+  {"quien": "L", "texto": "Y se cobró la de dos mil veinticuatro, cuando Bucaramanga le ganó la final en penales.",
+   "pantalla": {"arriba": "SANTA FE", "contador": 11, "prefijo": "", "abajo": "ESTRELLAS"}, "confeti": true},
+  {"quien": "T", "texto": "¿Y qué más pasó, Luna?", "toma": "ancha"},
+  {"quien": "L", "texto": "En la Copa BetPlay, América le ganó uno a cero a Once Caldas en la ida.",
+   "pantalla": {"arriba": "COPA BETPLAY · FINAL IDA", "grande": "1 - 0", "abajo": "AMÉRICA VS ONCE CALDAS"},
+   "camiseta": "#8B3DFF", "pantaloneta": "#111111", "sin_numero": true},
+  {"quien": "L", "texto": "El sábado a las seis se define en Palogrande, y será un campeón nuevo.",
+   "pantalla": {"arriba": "VUELTA · SÁBADO 6 P.M.", "grande": "MANIZALES", "abajo": "CAMPEÓN INÉDITO"}},
+  {"quien": "T", "texto": "¡Y en la Superliga, otra vez Santa Fe contra Junior, el campeón de junio!",
+   "pantalla": {"arriba": "SUPERLIGA", "grande": "SFE VS JUN", "abajo": "JUNIO VS DICIEMBRE"}},
+  {"quien": "T", "texto": "¿Quién gana la Copa, América u Once Caldas?", "cierre": true},
+  {"quien": "L", "texto": "Escríbanlo en los comentarios. Mañana, más fútbol, a medianoche."}
+ ]
+}

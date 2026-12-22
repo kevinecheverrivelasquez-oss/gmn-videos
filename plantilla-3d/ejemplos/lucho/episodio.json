@@ -1,0 +1,17 @@
+{
+  "titulo": "Lucho Díaz: de 50 kilos al Bayern",
+  "jugador": {"camiseta": "#FBE10F", "detalle": "#0A2A8C", "medias": "#D21E2D", "numero": "7", "piel": "#A0785A", "pelo": "#1A1410"},
+  "lineas": [
+    {"quien": "L", "texto": "Tinto, ¿sabías que Lucho Díaz, a los dieciocho, pesaba cincuenta kilos?"},
+    {"quien": "T", "texto": "¿Cincuenta kilos? ¿Y así jugaba?"},
+    {"quien": "L", "texto": "En el Junior le armaron un plan para ganar peso."},
+    {"quien": "L", "texto": "Años después fue goleador de la Copa América dos mil veintiuno, con cuatro goles.",
+     "pantalla": {"arriba": "COPA AMÉRICA 2021", "grande": "4 GOLES", "abajo": "GOLEADOR"}},
+    {"quien": "T", "texto": "¡Los mismos que Messi!"},
+    {"quien": "L", "texto": "Y el Bayern pagó setenta y cinco millones de euros por él.",
+     "pantalla": {"arriba": "FICHAJE", "contador": 75000000, "prefijo": "€ ", "abajo": "AL BAYERN MÚNICH"},
+     "camiseta": "#C8102E", "pantaloneta": "#F2F2F2", "sin_numero": true, "confeti": true},
+    {"quien": "T", "texto": "De Barrancas a Múnich, parce."},
+    {"quien": "L", "texto": "Mañana, otro colombiano. A medianoche."}
+  ]
+}
