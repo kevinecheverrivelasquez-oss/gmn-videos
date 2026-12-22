@@ -48,8 +48,14 @@ for t0,amp in [(h+0.6,0.5) for h in HITS]:
 bb,aa=signal.butter(2,[400/(SR/2),3500/(SR/2)],'band'); cheer=signal.lfilter(bb,aa,rng.standard_normal((n,2)),axis=0); cheer/=np.max(np.abs(cheer))
 crowdmix=c*env[:,None]*0.6+cheer*(env[:,None]-0.10)*0.5
 # duck music under voice
-venv=np.abs(v); k=int(0.15*SR); venv=np.convolve(venv,np.ones(k)/k,'same'); duck=1-0.55*np.clip(venv/0.02,0,1)
-mix=m*0.33*duck[:,None]+crowdmix*0.22+np.stack([v,v],1)*1.0
+# la música baja a ~28 % cuando hablan: sube rápido (60 ms) y vuelve despacio (350 ms) (22 dic 2026)
+venv=np.abs(v); k=int(0.03*SR); venv=np.convolve(venv,np.ones(k)/k,'same'); g=np.clip(venv/0.015,0,1)
+au=1-np.exp(-1/(0.06*SR)); ad=1-np.exp(-1/(0.35*SR))
+s_=0.0; env_d=np.empty_like(g)
+for i in range(n):
+    x=g[i]; s_+=(au if x>s_ else ad)*(x-s_); env_d[i]=s_
+duck=1-0.72*env_d
+mix=m*0.32*duck[:,None]+crowdmix*0.22*(1-0.4*env_d[:,None])+np.stack([v,v],1)*1.15
 fo=int(0.6*SR); mix[-fo:]*=np.linspace(1,0,fo)[:,None]
 mix/=np.max(np.abs(mix))/0.95
 sf.write('aud/final.wav',mix,SR)
