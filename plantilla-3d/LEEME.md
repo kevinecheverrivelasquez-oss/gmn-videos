@@ -22,7 +22,7 @@ un jugador en bloques y la pantalla gigante. Para un video nuevo solo se escribe
   Rasgos opcionales: `peinado` (rizos, corto, rapado o mono), `barba` (corta o poblada), `contextura` (1.0 a 1.12).
   En resultados, el jugador lleva los colores del equipo protagonista (sin escudo ni nombre de nadie real si no hace falta).
 - `lineas`: cada línea es una frase de un narrador.
-  - `quien`: `L` Luna (voz ef_dora) o `T` Tinto (voz em_santa, desde el 22 dic 2026; antes em_alex). Ambas a velocidad 1.0, con limpieza de voz y la música que baja cuando hablan. `texto`: lo que dice y el subtítulo. `dice`: otra pronunciación.
+  - `quien`: `L` Luna (voz ef_dora) o `T` Tinto (voz em_alex juvenil: velocidad 1.05 y 1,5 semitonos más agudo, desde el 22 dic 2026). Luna a velocidad 1.0. Ambas con limpieza de voz y la música que baja cuando hablan. `texto`: lo que dice y el subtítulo. `dice`: otra pronunciación.
   - `pantalla`: el jugador frente a la pantalla gigante. `{"arriba","grande","abajo"}` o contador `{"arriba","contador","prefijo","sufijo","abajo"}`.
     Sirve para marcadores ("3 - 1"), tabla ("1. SFE 11 PTS"), fechas y cifras.
     Opcional `"colores": ["#izq", "#der"]`: barras con el color de cada equipo a los lados de la pantalla (18 dic).
