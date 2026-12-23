@@ -1,0 +1,80 @@
+{
+ "titulo": "La FIFA le quita 24 puntos al Boyacá Chicó",
+ "nombre_intro": "GOLPE AL CHICÓ",
+ "dinamismo": 1.5,
+ "corte": 36,
+ "jugador": {
+  "camiseta": "#1F3C88",
+  "detalle": "#FFFFFF",
+  "medias": "#1F3C88",
+  "numero": "10",
+  "piel": "#8A5A3C",
+  "pelo": "#120D0B",
+  "peinado": "corto",
+  "contextura": 1.04
+ },
+ "lineas": [
+  {
+   "quien": "T",
+   "texto": "¡Golpe de la FIFA al Boyacá Chicó: veinticuatro puntos menos para dos mil veintisiete!",
+   "dice": "¡Golpe de la FIFA al Boyacá Chicó: veinticuatro puntos menos para dos mil veintisiete!",
+   "pantalla": {"arriba": "FIFA SANCIONA AL BOYACÁ CHICÓ", "contador": 24, "prefijo": "-", "sufijo": " PTS", "abajo": "POR MANIPULACIÓN DE PARTIDOS", "colores": ["#1F3C88", "#FFFFFF"]},
+   "sin_numero": true
+  },
+  {
+   "quien": "L",
+   "texto": "Son doce puntos menos en el Apertura y doce en el Clausura.",
+   "pantalla": {"arriba": "LIGA BETPLAY 2027", "grande": "-12 | -12", "abajo": "APERTURA · CLAUSURA", "colores": ["#1F3C88", "#FFFFFF"]}
+  },
+  {
+   "quien": "L",
+   "texto": "Y una multa de cincuenta mil dólares, que debe ir a un plan contra el amaño de partidos.",
+   "pantalla": {"arriba": "MULTA DE LA FIFA", "grande": "US$ 50.000", "abajo": "PARA UN PLAN CONTRA EL AMAÑO"}
+  },
+  {
+   "quien": "T",
+   "texto": "¡Uf! ¿Y qué dijo el club?",
+   "toma": "ancha"
+  },
+  {
+   "quien": "L",
+   "texto": "Eduardo Pimentel dijo que es aberrante, y el Chicó puede apelar ante la FIFA.",
+   "pantalla": {"arriba": "EDUARDO PIMENTEL", "grande": "\"ABERRANTE\"", "abajo": "PUEDE APELAR ANTE LA FIFA"}
+  },
+  {
+   "quien": "T",
+   "texto": "¿Y qué más pasó, Luna?",
+   "toma": "ancha"
+  },
+  {
+   "quien": "L",
+   "texto": "Édier Ocampo es campeón de la MLS con Vancouver: uno a cero al New England, el primer título del club.",
+   "dice": "Édier Ocampo es campeón de la eme ele ese con Vancúver: uno a cero al Niu Íngland, el primer título del club.",
+   "pantalla": {"arriba": "MLS CUP · BC PLACE", "grande": "1 - 0", "abajo": "VANCOUVER · PRIMER TÍTULO", "colores": ["#9DC2EA", "#C8102E"]},
+   "camiseta": "#FFFFFF",
+   "pantaloneta": "#00245E",
+   "medias": "#FFFFFF",
+   "sin_numero": true,
+   "confeti": true
+  },
+  {
+   "quien": "L",
+   "texto": "Y en Italia, Daniel Mosquera marcó en el dos a dos del Verona con la Cremonese.",
+   "dice": "Y en Italia, Daniel Mosquera marcó en el dos a dos del Verona con la Cremonése.",
+   "pantalla": {"arriba": "SERIE B · BENTEGODI", "grande": "2 - 2", "abajo": "GOL DE DANIEL MOSQUERA", "colores": ["#FFD600", "#C8102E"]},
+   "camiseta": "#003DA5",
+   "pantaloneta": "#FFD600",
+   "medias": "#003DA5",
+   "sin_numero": true
+  },
+  {
+   "quien": "T",
+   "texto": "¿La sanción al Chicó es justa o exagerada?",
+   "cierre": true
+  },
+  {
+   "quien": "L",
+   "texto": "Escríbelo en los comentarios y síguenos para más."
+  }
+ ]
+}
