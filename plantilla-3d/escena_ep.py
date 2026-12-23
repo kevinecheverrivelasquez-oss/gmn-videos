@@ -145,21 +145,54 @@ SHOTS = [(f0, k, i, SHOTS[j + 1][0] if j + 1 < len(SHOTS) else N) for j, (f0, k,
 #   "dinamismo": 0 a 1.5 (1 por defecto; 0 = tomas largas y quietas de antes)
 #   "corte": cuadros por subtoma (48 por defecto)
 DIN = float(EP.get('dinamismo', 1.0)); SEG = int(EP.get('corte', 48))
-def cam(name, f0, f1, p0, p1, t0, t1, lens, fstop, focus, shake=0.004, punch=0.0, lens1=None):
+# ---- transiciones (23 dic 2026, Kevin: "tienen muchos zoom en las transiciones") ----
+# Ya no todas entran con zoom de golpe. Se mezclan:
+#   corte   = corte seco, cuadrado al golpe de la música (124 BPM), sin zoom
+#   barrido = la cámara llega girando rápido desde un lado (whip pan) con desenfoque y un whoosh
+#   zoom    = zoom de golpe con sacudón, SOLO en momentos fuertes (frases con "!", el número o la jugada
+#             que se revela en la pantalla gigante, goles con confeti)
+# En el episodio: "transiciones": "mezcla" (por defecto) o "zoom" (todas con zoom, como antes del 23 dic).
+TRMODO = EP.get('transiciones', 'mezcla')
+PATRON = ['corte', 'barrido', 'corte', 'corte', 'barrido', 'corte']
+TRN = [0]; TRANS = []          # TRANS se guarda en transiciones.json para post.sh y mezcla.py
+BEATF = 60 / 124 * FPS
+def elige(f0, f1, fuerte):
+    if f0 <= 1: return 'nada'
+    if TRMODO == 'zoom': return 'zoom'
+    if fuerte: return 'zoom'
+    if DIN < 0.5: return 'corte'
+    t = PATRON[TRN[0] % len(PATRON)]; TRN[0] += 1
+    if t == 'barrido' and f1 - f0 < 24: t = 'corte'
+    return t
+def _lerp(a, b, x): return tuple(a[k] + (b[k] - a[k]) * x for k in range(3))
+def cam(name, f0, f1, p0, p1, t0, t1, lens, fstop, focus, shake=0.004, punch=0.0, lens1=None, trans='zoom'):
     cd = D.cameras.new(name); cd.lens = lens; cd.sensor_width = 36
     cd.dof.use_dof = True; cd.dof.aperture_fstop = fstop; cd.dof.aperture_blades = 7
     co = D.objects.new(name, cd); link(co)
     fo = empty(name + '_f', focus); cd.dof.focus_object = fo
-    for fr, p, t in [(f0, p0, t0), (f1, p1, t1)]:
-        co.location = p; look_at(co, t); co.keyframe_insert('location', frame=fr); co.keyframe_insert('rotation_euler', frame=fr)
+    keys = [(f0, p0, t0), (f1, p1, t1)]
+    if trans == 'barrido' and f1 - f0 >= 12:   # whip pan: llega girando desde un lado en 6 cuadros
+        fm = f0 + 6; x = (fm - f0) / (f1 - f0)
+        pm = _lerp(p0, p1, x); tm = _lerp(t0, t1, x)
+        vx, vy = tm[0] - pm[0], tm[1] - pm[1]; nv = math.hypot(vx, vy) or 1.0
+        sg = 1 if (len(TRANS) % 2 == 0) else -1; off = 0.85 * nv * sg
+        ts = (t0[0] - vy / nv * off, t0[1] + vx / nv * off, t0[2])
+        keys = [(f0, p0, ts), (fm, pm, tm), (f1, p1, t1)]
+    prev = None
+    for fr, p, t in keys:
+        co.location = p; look_at(co, t)
+        if prev is not None: co.rotation_euler = co.rotation_euler.to_matrix().to_euler('XYZ', prev)
+        prev = co.rotation_euler.copy()
+        co.keyframe_insert('location', frame=fr); co.keyframe_insert('rotation_euler', frame=fr)
     for fc in fcurves(co):
         for k in fc.keyframe_points: k.interpolation = 'SINE'; k.easing = 'EASE_IN_OUT' if DIN < 0.5 else 'EASE_OUT'
         md = fc.modifiers.new('NOISE'); md.strength = shake if fc.data_path == 'rotation_euler' else shake * 3; md.scale = 35 if shake < 0.008 else 18; md.phase = R.uniform(0, 100)
-    if punch > 0 or lens1:      # zoom de golpe al entrar y zoom lento después
+    if trans == 'zoom' and (punch > 0 or lens1):      # zoom de golpe al entrar y zoom lento después
         l1 = lens1 or lens * (1 + 0.12 * DIN)
         for fr, v in [(f0, lens * (1 - punch)), (f0 + 6, lens), (max(f0 + 7, f1), l1)]:
             cd.lens = v; cd.keyframe_insert('lens', frame=fr)
         cd.lens = lens
+    if trans != 'nada': TRANS.append({'f': int(f0), 'tipo': trans})
     m = sc.timeline_markers.new(name, frame=f0); m.camera = co
 
 # ángulos de cada narrador: (desde, hasta, mira desde, mira hasta, lente, fstop)
@@ -186,12 +219,19 @@ def cortes(f0, f1, fijos=()):
     out = [cs[0]]
     for a_, b_ in zip(cs, cs[1:]):
         n_ = max(1, round((b_ - a_) / seg))
-        out += [a_ + round((b_ - a_) * k / n_) for k in range(1, n_ + 1)]
+        for k in range(1, n_ + 1):
+            c_ = a_ + round((b_ - a_) * k / n_)
+            if k < n_:   # cortes internos: al golpe de la música más cercano
+                bt = 1 + round(round((c_ - 1) / BEATF) * BEATF)
+                if abs(bt - c_) <= 7 and bt - out[-1] >= 20 and b_ - bt >= 20: c_ = bt
+            out.append(c_)
     return out
 NC = [0]
-def sub(f0, f1, ang, shake, punch, focus):
+def sub(f0, f1, ang, shake, punch, focus, fuerte=False):
     p0, p1, t0, t1, lens, fs = ang; NC[0] += 1
-    cam('c%d' % NC[0], f0, f1, p0, p1, t0, t1, lens, fs, focus, shake, punch * DIN)
+    tr = elige(f0, f1, fuerte)
+    if tr != 'zoom': shake = shake * (0.7 if tr == 'corte' else 1.0)
+    cam('c%d' % NC[0], f0, f1, p0, p1, t0, t1, lens, fs, focus, shake, punch * DIN, trans=tr)
 
 # jugador: escondido salvo en tomas de pantalla
 PL_HIDE = (0, 0, -60)
@@ -210,7 +250,7 @@ for j, (f0, kind, i, f1) in enumerate(SHOTS):
         cs = cortes(f0, f1); st0 = (i * 3 + (1 if kind.endswith('2') else 0)) % len(pool)
         for k, (a_, b_) in enumerate(zip(cs, cs[1:])):
             ang = pool[(st0 + k) % len(pool)]
-            sub(a_, b_, ang, sk, 0.32 if (k == 0 and emph(i)) else 0.18, FOC_W if ang in ANCHA else foc)
+            sub(a_, b_, ang, sk, 0.32 if (k == 0 and emph(i)) else 0.18, FOC_W if ang in ANCHA else foc, fuerte=(k == 0 and emph(i)))
     elif kind == 'cierre' or kind.startswith('final'):   # cierre: cortes y al final la cámara se aleja
         quien = kind[-1] if kind.startswith('final') else None
         fin = max(f0 + 30, f1 - 100)
@@ -220,7 +260,7 @@ for j, (f0, kind, i, f1) in enumerate(SHOTS):
             ang = pool[k % len(pool)]
             sub(a_, b_, ang, 0.006, 0.2, FOC_L if ang in LUNA else FOC_T if ang in TINTO else FOC_W)
         NC[0] += 1
-        cam('c%d' % NC[0], fin, f1, (0.1, -41.6, 2.05), (0.0, -44.2, 4.4), (0.05, -36.5, 1.8), (0, -30, 2.6), 30, 2.0, FOC_W, 0.004)
+        cam('c%d' % NC[0], fin, f1, (0.1, -41.6, 2.05), (0.0, -44.2, 4.4), (0.05, -36.5, 1.8), (0, -30, 2.6), 30, 2.0, FOC_W, 0.004, trans='corte')
     else:   # pantalla gigante: el jugador en el piso del estadio
         px, py, rz = (45.0, 0.0, -math.pi / 2 - 0.1) if kind == 'pant' else (48.0, -2.4, -math.pi / 2 + 0.15)
         plk += [(f0, (px, py, 0.0), rz), (f1 - 1, (px, py, 0.0), rz), (f1, PL_HIDE, 0.0)]
@@ -231,7 +271,7 @@ for j, (f0, kind, i, f1) in enumerate(SHOTS):
             v = 2 if (a_ == rv - 6 and DIN >= 0.5) else orden[k % 4]
             if DIN < 0.5: v = 0 if kind == 'pant' else 1
             fuerte = a_ == rv - 6
-            sub(a_, b_, pant_ang(px, py, v), (0.012 if fuerte else 0.005) * max(DIN, 0.4), 0.35 if fuerte else 0.18, (px, py, 1.4))
+            sub(a_, b_, pant_ang(px, py, v), (0.012 if fuerte else 0.005) * max(DIN, 0.4), 0.35 if fuerte else 0.18, (px, py, 1.4), fuerte=fuerte)
     if kind.startswith('pant'):
         s = STARTS[i]; rv = s + 50
         arm_r += [(f0, (0, 0.15, 0)), (rv - 4, (0, 0.15, 0)), (rv + 4, (0, 2.8, 0)), (f1 - 1, (0, 2.7, 0)), (f1, (0, 0.12, 0))]
@@ -277,6 +317,9 @@ for (c0, kind) in conf_at:
             p_.keyframe_insert('location', frame=int(fr)); p_.keyframe_insert('rotation_euler', frame=int(fr))
         for fc in fcurves(p_):
             for k in fc.keyframe_points: k.interpolation = 'LINEAR'
+
+json.dump({'fps': FPS, 'trans': TRANS}, open(WD + '/transiciones.json', 'w'))
+print('TRANSICIONES', {t: sum(1 for x in TRANS if x['tipo'] == t) for t in ('corte', 'barrido', 'zoom')})
 
 # ---------------- render ----------------
 sc.frame_start = 1; sc.frame_end = N; sc.render.fps = FPS

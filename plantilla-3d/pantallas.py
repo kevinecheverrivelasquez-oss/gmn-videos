@@ -49,10 +49,14 @@ for f in range(N):
             v = min(v, tot)
             sv = p.get('prefijo', '') + f'{v:,}'.replace(',', '.') + p.get('sufijo', '')
             kl = k - 61   # cuadros desde que el número llega a su valor
+            if p.get('racha'):   # (22 dic) el número va al ritmo de los balones que se encienden
+                nr = int(p['racha']); nl = max(0, min(nr, (k - 6) // 5 + 1)); v = min(nl, tot)
+                sv = p.get('prefijo', '') + f'{v}' + p.get('sufijo', ''); kl = k - (6 + (nr - 1) * 5)
+                x = 1 if kl >= 0 else 0.5
             sz = int(96 * pop(kl)) if x >= 1 else int(96 * (1 + 0.04 * math.sin(k * 1.3)))
             ctext(d, 118 - (sz - 96) // 2, sv, sz, GOLD if x >= 1 else W)
             if x >= 1 and p.get('abajo'):
-                dy = int(40 * (1 - ease(kl / 7))); ctext(d, (306 if p.get('jugada') else (232 if p.get('linea') else 252)) + dy, p['abajo'], (36 if p.get('jugada') else (38 if p.get('linea') else 48)), W)
+                dy = int(40 * (1 - ease(kl / 7))); ctext(d, (306 if p.get('jugada') else (232 if (p.get('linea') or p.get('racha')) else 252)) + dy, p['abajo'], (36 if p.get('jugada') else (38 if (p.get('linea') or p.get('racha')) else 48)), W)
             if 0 <= kl < 4: im = Image.blend(im, Image.new('RGB', im.size, (255, 255, 255)), 0.45 * (1 - kl / 4)); d = ImageDraw.Draw(im)
         else:
             if 0 <= k < 4: im = Image.blend(im, Image.new('RGB', im.size, (255, 255, 255)), 0.4 * (1 - k / 4)); d = ImageDraw.Draw(im)
@@ -62,7 +66,7 @@ for f in range(N):
                 sz = int(96 * sc_); ctext(d, 118 - (sz - 96) // 2, p['grande'], sz, GOLD)
             ka_ = int(p['jugada'].get('fin', 66)) if p.get('jugada') else 14
             if p.get('abajo') and k > ka_:
-                dy = int(40 * (1 - ease((k - ka_) / 7))); ctext(d, (306 if p.get('jugada') else (232 if p.get('linea') else 252)) + dy, p['abajo'], (36 if p.get('jugada') else (38 if p.get('linea') else 48)), W)
+                dy = int(40 * (1 - ease((k - ka_) / 7))); ctext(d, (306 if p.get('jugada') else (232 if (p.get('linea') or p.get('racha')) else 252)) + dy, p['abajo'], (36 if p.get('jugada') else (38 if (p.get('linea') or p.get('racha')) else 48)), W)
 
         # (20 dic) pizarra de la jugada en la pantalla gigante: "jugada": {"tipo": "pase"|"tiro_libre", "nombres": [...]}
         if p.get('jugada'):
@@ -157,6 +161,41 @@ for f in range(N):
                 f_ = font(22 if j == ac else 19); b_ = d.textbbox((0, 0), ys[j], font=f_)
                 d.text((xj - (b_[2] - b_[0]) / 2 - b_[0], yl + 9 - b_[1]), ys[j], font=f_,
                        fill=(CY if j == ac else (GOLD if j < ac else (120, 120, 160))))
+        # (22 dic) racha de partidos: "racha": 7 -> fila de balones que se encienden uno por uno en dorado,
+        #   con chispa al encender y el último latiendo con un halo (video de Camilo Durán).
+        if p.get('racha'):
+            n_ = int(p['racha']); yl = 306; R = 15
+            xs = [90 + j * (460 / max(1, n_ - 1)) for j in range(n_)]
+            step = 5; k0 = 6
+            lit = [k - (k0 + j * step) for j in range(n_)]
+            last_on = max([j for j in range(n_) if lit[j] >= 0], default=-1)
+            d.line([(xs[0], yl), (xs[-1], yl)], fill=(60, 60, 100), width=3)
+            if last_on >= 0:
+                gx = xs[last_on]
+                d.line([(xs[0], yl), (gx, yl)], fill=GOLD, width=5)
+            for j, xj in enumerate(xs):
+                kk = lit[j]
+                if kk >= 0:
+                    r = R * pop(kk) * (1.18 if j == n_ - 1 else 1)
+                    if j == n_ - 1 and kk > 8:
+                        g = 0.5 + 0.5 * math.sin(kk * 0.3)
+                        rr = r + 7 + 4 * g
+                        d.ellipse([xj - rr, yl - rr, xj + rr, yl + rr], outline=(255, 170 + int(50 * g), 40), width=3)
+                    d.ellipse([xj - r, yl - r, xj + r, yl + r], fill=GOLD, outline=W, width=2)
+                    pr = r * 0.42; pts = [(xj + pr * math.cos(math.radians(-90 + 72 * q)), yl + pr * math.sin(math.radians(-90 + 72 * q))) for q in range(5)]
+                    d.polygon(pts, fill=(40, 26, 10))
+                    for q in range(5):
+                        ox, oy = pts[q]; ex = xj + (ox - xj) * 2.1; ey = yl + (oy - yl) * 2.1
+                        d.line([(ox, oy), (ex, ey)], fill=(120, 80, 20), width=2)
+                    if 0 <= kk < 7:   # chispa al encender
+                        L_ = r + 6 + 18 * (kk / 7)
+                        for q in range(8):
+                            an = math.radians(q * 45 + 22)
+                            d.line([(xj + (r + 3) * math.cos(an), yl + (r + 3) * math.sin(an)), (xj + L_ * math.cos(an), yl + L_ * math.sin(an))], fill=W, width=2)
+                else:
+                    d.ellipse([xj - 11, yl - 11, xj + 11, yl + 11], outline=(110, 110, 150), width=2)
+                f_ = font(17); t_ = str(j + 1); b_ = d.textbbox((0, 0), t_, font=f_)
+                d.text((xj - (b_[2] - b_[0]) / 2 - b_[0], yl + R + (14 if j == n_ - 1 else 8) - b_[1]), t_, font=f_, fill=(GOLD if kk >= 0 else (110, 110, 150)))
     else:
         im.paste(lg, ((640 - lg.width) // 2, 20), lg)
         ctext(d, 282, 'GOL DE MEDIA NOCHE', 48, CY)

@@ -56,6 +56,20 @@ for i in range(n):
     x=g[i]; s_+=(au if x>s_ else ad)*(x-s_); env_d[i]=s_
 duck=1-0.72*env_d
 mix=m*0.32*duck[:,None]+crowdmix*0.22*(1-0.4*env_d[:,None])+np.stack([v,v],1)*1.15
+# (23 dic) whoosh suave en cada barrido de cámara
+import os
+if os.path.exists('transiciones.json'):
+    try:
+        wh,wsr=sf.read(os.environ.get('GMN_ASSETS','.')+'/intro/whoosh.wav')
+        if wh.ndim==1: wh=np.stack([wh,wh],1)
+        if wsr!=SR: wh=signal.resample_poly(wh,SR,wsr,axis=0)
+        wh=wh[:int(0.45*SR)]; wh=wh*np.linspace(1,0,len(wh))[:,None]**1.5; wh/=np.max(np.abs(wh))+1e-9
+        for x in json.load(open('transiciones.json'))['trans']:
+            if x['tipo']!='barrido': continue
+            i0=int(((x['f']-1)/30-0.12)*SR)
+            if i0<0 or i0>=n: continue
+            seg=wh[:n-i0]; mix[i0:i0+len(seg)]+=seg*0.16
+    except Exception as e: print('whoosh', e)
 fo=int(0.6*SR); mix[-fo:]*=np.linspace(1,0,fo)[:,None]
 mix/=np.max(np.abs(mix))/0.95
 sf.write('aud/final.wav',mix,SR)

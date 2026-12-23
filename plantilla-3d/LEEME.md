@@ -27,6 +27,7 @@ un jugador en bloques y la pantalla gigante. Para un video nuevo solo se escribe
     Sirve para marcadores ("3 - 1"), tabla ("1. SFE 11 PTS"), fechas y cifras.
     Opcional `"colores": ["#izq", "#der"]`: barras con el color de cada equipo a los lados de la pantalla (18 dic).
     Opcional `"linea": ["2003", "2004", ...]` y `"activo": 1`: línea de tiempo de una carrera abajo en la pantalla, que se va llenando en dorado hasta el año de esa frase (20 dic, video de Dayro).
+    Opcional `"racha": 7` (con un `contador`): fila de balones que se encienden uno por uno en dorado, con chispa, el número sube al mismo ritmo y el último late con un halo (22 dic, video de Camilo Durán).
     Opcional `"jugada": {"tipo": "pase", "nombres": ["QUIEN PASA", "QUIEN DEFINE"]}` o `{"tipo": "tiro_libre", "nombres": ["QUIEN PATEA"]}`: en vez del número grande, una pizarra con la cancha que se abre, la pelota dibujando su trayectoria en dorado y un "GOL" que rebota al final. Va con `"arriba"` y `"abajo"` (el texto de abajo sale cuando termina la jugada). (20 dic, video de Lucumí).
   - `camiseta`, `pantaloneta`, `medias`, `sin_numero`: cambian el uniforme desde esa línea.
   - `confeti`: true. `toma`: "ancha" (los dos narradores). `cierre`: true (toma final abierta con Tinto de brazos abiertos).
@@ -41,12 +42,22 @@ Desde esta versión los videos ya no se quedan en una toma por frase:
   órbita desde un lado, contrapicado y un plano abierto de reacción con los dos narradores.
 - En la pantalla gigante: plano bajo de frente, barrido lateral, plano desde el piso y, cuando el jugador celebra,
   un empuje de cámara hacia la pantalla con zoom de golpe y sacudón.
-- Al entrar cada subtoma hay un zoom de golpe corto y luego un zoom lento; las frases con "!" sacuden más la cámara.
+- Al entrar cada subtoma hay una transición (ver Transiciones); las frases con "!" sacuden más la cámara.
 - Los números de la pantalla rebotan al aparecer, el contador da un golpe y un destello al llegar, y la línea de abajo sube.
 - Los subtítulos entran con un golpe de tamaño.
 - En `episodio.json` se puede ajustar: `"dinamismo"` (0 = tomas largas y quietas de antes, 1 normal, 1.5 más movido)
   y `"corte"` (cuadros por subtoma, 48 por defecto; 36 corta más rápido). No cambia el tiempo de render.
 - Regla: ninguna toma quieta de más de 2 s salvo el alejamiento final del cierre.
+
+## Transiciones (23 dic 2026, Kevin: "tienen muchos zoom en las transiciones")
+
+Ya no todas las subtomas entran con zoom de golpe. Se mezclan tres tipos:
+- **Corte seco** cuadrado al golpe de la música (124 BPM), sin zoom. Es el más común.
+- **Barrido** (whip pan): la cámara llega girando rápido desde un lado en 6 cuadros, con desenfoque horizontal (post.sh) y un whoosh suave (mezcla.py).
+- **Zoom de golpe** con sacudón, solo en lo fuerte: frases con "!", el número o la jugada que se revela en la pantalla gigante, goles con confeti.
+- Patrón para lo que no es fuerte: corte, barrido, corte, corte, barrido, corte (se repite).
+- `escena.py` deja `transiciones.json` con el cuadro y el tipo de cada transición.
+- En `episodio.json`: `"transiciones": "zoom"` vuelve a como era antes (todas con zoom). Por defecto `"mezcla"`.
 
 ## Reglas de la cuenta
 
